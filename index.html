@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Audio Tools · Referencia ajustable</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d10;
+      --panel: #14181d;
+      --panel-2: #1b2027;
+      --text: #f4f7fa;
+      --muted: #9099a5;
+      --accent: #72e2b7;
+      --accent-soft: rgba(114, 226, 183, 0.12);
+      --danger: #ff7474;
+      --warning: #f0c96a;
+      --success: #72e2b7;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding:
+        max(18px, env(safe-area-inset-top))
+        max(18px, env(safe-area-inset-right))
+        max(18px, env(safe-area-inset-bottom))
+        max(18px, env(safe-area-inset-left));
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .app {
+      width: min(100%, 440px);
+      display: grid;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 650;
+      letter-spacing: 0.01em;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #555e68;
+      transition: background 180ms ease, box-shadow 180ms ease;
+    }
+
+    .status.active .status-dot {
+      background: var(--accent);
+      box-shadow: 0 0 0 5px rgba(114, 226, 183, 0.1);
+    }
+
+    .tabs {
+      width: fit-content;
+      max-width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      gap: 3px;
+      padding: 4px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--panel);
+    }
+
+    .tab {
+      min-height: 34px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      padding: 0 15px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: color 180ms ease, background 180ms ease;
+    }
+
+    .tab.active {
+      background: var(--panel-2);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.035);
+    }
+
+    .display {
+      min-height: 365px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(114, 226, 183, 0.08), transparent 36%),
+        var(--panel);
+      padding: 28px 20px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .panel {
+      width: 100%;
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+      animation: fadeIn 160ms ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      min-height: 1.35em;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .note-line {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      line-height: 0.9;
+      min-height: 124px;
+    }
+
+    .note {
+      font-size: clamp(6.6rem, 29vw, 9.4rem);
+      font-weight: 780;
+      letter-spacing: -0.08em;
+      text-shadow: 0 0 40px rgba(114, 226, 183, 0.08);
+    }
+
+    .octave {
+      margin-top: 13px;
+      margin-left: 9px;
+      color: var(--accent);
+      font-size: clamp(1.25rem, 6vw, 1.8rem);
+      font-weight: 750;
+    }
+
+    .alternate {
+      min-height: 1.4em;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .frequency {
+      min-height: 1.45em;
+      margin-top: 18px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.08rem;
+      font-weight: 620;
+    }
+
+    .meter {
+      width: min(280px, 82%);
+      height: 5px;
+      margin: 24px auto 0;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--panel-2);
+    }
+
+    .meter-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+      transition: width 90ms linear;
+    }
+
+    .message {
+      min-height: 1.5em;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.4;
+    }
+
+    .tuner-note-line {
+      min-height: 92px;
+    }
+
+    .tuner-note {
+      font-size: clamp(4.5rem, 22vw, 6.8rem);
+    }
+
+    .gauge {
+      width: min(330px, 96%);
+      margin: 8px auto 0;
+      position: relative;
+    }
+
+    .gauge svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .gauge-labels {
+      display: flex;
+      justify-content: space-between;
+      margin: -3px 16px 0;
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gauge-status {
+      margin-top: -2px;
+      font-size: 0.92rem;
+      font-weight: 750;
+      min-height: 1.4em;
+    }
+
+    .needle {
+      transform-origin: 160px 156px;
+      transform: rotate(-90deg);
+      transition: transform 110ms ease-out;
+      filter: drop-shadow(0 0 5px rgba(255,255,255,0.25));
+    }
+
+    .needle-line {
+      stroke: var(--text);
+      stroke-width: 3;
+      stroke-linecap: round;
+    }
+
+    .needle-center {
+      fill: var(--text);
+    }
+
+    .pitch-toolbar {
+      width: min(100%, 330px);
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+    }
+
+    .reference-button {
+      min-height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 0 13px;
+      font-size: 0.79rem;
+      font-weight: 720;
+      cursor: pointer;
+      touch-action: manipulation;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .reference-button[aria-expanded="true"] {
+      border-color: rgba(114, 226, 183, 0.35);
+      background: var(--accent-soft);
+    }
+
+    .notation-control {
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--panel-2);
+      padding: 0 10px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 750;
+      user-select: none;
+    }
+
+    .notation-control input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .notation-track {
+      width: 34px;
+      height: 19px;
+      position: relative;
+      display: inline-block;
+      border-radius: 999px;
+      background: #303740;
+      transition: background 160ms ease;
+      cursor: pointer;
+    }
+
+    .notation-track::after {
+      content: "";
+      width: 13px;
+      height: 13px;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      border-radius: 50%;
+      background: var(--accent);
+      transition: transform 160ms ease;
+    }
+
+    .notation-control input:checked + .notation-track {
+      background: rgba(114, 226, 183, 0.2);
+    }
+
+    .notation-control input:checked + .notation-track::after {
+      transform: translateX(15px);
+    }
+
+    .reference-editor {
+      width: min(100%, 330px);
+      display: none;
+      margin: -4px auto 15px;
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: rgba(27, 32, 39, 0.96);
+      text-align: left;
+    }
+
+    .reference-editor.open {
+      display: grid;
+      gap: 11px;
+      animation: fadeIn 150ms ease;
+    }
+
+    .reference-editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .reference-editor-title {
+      color: var(--muted);
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .reference-number-row {
+      display: grid;
+      grid-template-columns: 38px 1fr 38px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reference-step {
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .reference-number-wrap {
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+    }
+
+    .reference-number {
+      width: 64px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      text-align: right;
+      font-size: 1rem;
+      font-weight: 760;
+      font-variant-numeric: tabular-nums;
+      appearance: textfield;
+    }
+
+    .reference-number::-webkit-inner-spin-button,
+    .reference-number::-webkit-outer-spin-button {
+      appearance: none;
+      margin: 0;
+    }
+
+    .reference-unit {
+      color: var(--muted);
+      font-size: 0.79rem;
+    }
+
+    .reference-range {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .reference-scale {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.67rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .reference-presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .reference-preset {
+      min-height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .reference-preset.active {
+      border-color: rgba(114, 226, 183, 0.35);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .reference-help {
+      color: var(--muted);
+      font-size: 0.7rem;
+      line-height: 1.35;
+      text-align: center;
+    }
+
+    .tap-wrap {
+      display: grid;
+      place-items: center;
+      gap: 18px;
+      min-height: 300px;
+    }
+
+    .bpm-value {
+      font-size: clamp(4.9rem, 25vw, 7.6rem);
+      font-weight: 780;
+      letter-spacing: -0.065em;
+      line-height: 0.92;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bpm-label {
+      margin-top: 7px;
+      color: var(--accent);
+      font-size: 0.95rem;
+      font-weight: 750;
+      letter-spacing: 0.11em;
+    }
+
+    .tap-button {
+      width: min(260px, 78vw);
+      aspect-ratio: 1.65 / 1;
+      border: 1px solid rgba(114, 226, 183, 0.25);
+      border-radius: 26px;
+      background: var(--accent-soft);
+      color: var(--text);
+      font-size: 1.2rem;
+      font-weight: 780;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      transition: transform 70ms ease, background 90ms ease;
+    }
+
+    .tap-button:active,
+    .tap-button.pressed {
+      transform: scale(0.975);
+      background: rgba(114, 226, 183, 0.2);
+    }
+
+    .tap-count {
+      color: var(--muted);
+      font-size: 0.82rem;
+      min-height: 1.3em;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .controls.hidden {
+      display: none;
+    }
+
+    .primary,
+    .secondary {
+      min-height: 52px;
+      border-radius: 16px;
+      padding: 0 20px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .primary {
+      border: 0;
+      background: var(--accent);
+      color: #07110d;
+    }
+
+    .primary:active {
+      transform: translateY(1px);
+    }
+
+    .secondary {
+      min-width: 52px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+    }
+
+    .settings {
+      display: none;
+      gap: 12px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--panel);
+      padding: 16px;
+    }
+
+    .settings.open {
+      display: grid;
+    }
+
+    .setting-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .setting-row label {
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .setting-row small {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 0.76rem;
+      line-height: 1.35;
+    }
+
+    input[type="range"] {
+      width: 120px;
+      accent-color: var(--accent);
+    }
+
+    .error {
+      color: var(--danger);
+    }
+
+    .footer {
+      color: var(--muted);
+      font-size: 0.75rem;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    @media (max-width: 370px) {
+      .tab {
+        padding-inline: 11px;
+        font-size: 0.77rem;
+      }
+
+      .display {
+        padding-inline: 14px;
+      }
+    }
+
+    @media (max-height: 710px) {
+      body {
+        place-items: start center;
+      }
+
+      .display {
+        min-height: 320px;
+        padding-top: 22px;
+        padding-bottom: 22px;
+      }
+
+      .note-line {
+        min-height: 105px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <div class="topbar">
+      <h1>Audio Tools</h1>
+      <div class="status" id="status">
+        <span class="status-dot"></span>
+        <span id="statusText">Micrófono apagado</span>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="Herramientas">
+      <button class="tab active" type="button" data-tab="detect">Detectar</button>
+      <button class="tab" type="button" data-tab="tune">Afinar</button>
+      <button class="tab" type="button" data-tab="bpm">Tap BPM</button>
+    </nav>
+
+    <section class="display" aria-live="polite">
+      <div class="panel active" id="panel-detect">
+        <div class="eyebrow" id="detectEyebrow">Pulsa iniciar</div>
+
+        <div class="pitch-toolbar">
+          <button class="reference-button" id="detectReferenceButton" type="button"
+            aria-expanded="false" aria-controls="detectReferenceEditor">La4 · 440 Hz</button>
+
+          <label class="notation-control" title="Cambiar entre sostenidos y bemoles">
+            <span>♯</span>
+            <input class="notation-switch" id="detectNotationSwitch" type="checkbox"
+              aria-label="Mostrar notas con bemoles en Detectar" />
+            <span class="notation-track" aria-hidden="true"></span>
+            <span>♭</span>
+          </label>
+        </div>
+
+        <div class="reference-editor" id="detectReferenceEditor">
+          <div class="reference-editor-header">
+            <span class="reference-editor-title">Referencia de La4</span>
+            <span class="reference-unit">Rango ±50 Hz</span>
+          </div>
+
+          <div class="reference-number-row">
+            <button class="reference-step" type="button" data-reference-step="-1"
+              aria-label="Disminuir un hercio">−</button>
+            <div class="reference-number-wrap">
+              <input class="reference-number" type="number" min="390" max="490"
+                step="1" value="440" inputmode="numeric" aria-label="Referencia de La4 en hercios" />
+              <span class="reference-unit">Hz</span>
+            </div>
+            <button class="reference-step" type="button" data-reference-step="1"
+              aria-label="Aumentar un hercio">+</button>
+          </div>
+
+          <input class="reference-range" type="range" min="390" max="490"
+            step="1" value="440" aria-label="Referencia de La4" />
+
+          <div class="reference-scale"><span>390</span><span>440</span><span>490 Hz</span></div>
+
+          <div class="reference-presets">
+            <button class="reference-preset" type="button" data-reference-value="432">432 Hz</button>
+            <button class="reference-preset active" type="button" data-reference-value="440">440 Hz</button>
+            <button class="reference-preset" type="button" data-reference-value="442">442 Hz</button>
+          </div>
+
+          <div class="reference-help">La referencia se aplica a Detectar y Afinar.</div>
+        </div>
+
+        <div class="note-line">
+          <span class="note" id="detectNote">—</span>
+          <span class="octave" id="detectOctave"></span>
+        </div>
+
+        <div class="alternate" id="detectAlternate"></div>
+        <div class="frequency" id="detectFrequency">Esperando micrófono</div>
+
+        <div class="meter" aria-hidden="true">
+          <div class="meter-fill" id="detectMeterFill"></div>
+        </div>
+
+        <div class="message" id="detectMessage">
+          Reproduce una nota cerca del teléfono.
+        </div>
+      </div>
+
+      <div class="panel" id="panel-tune">
+        <div class="eyebrow" id="tuneEyebrow">Pulsa iniciar</div>
+
+        <div class="pitch-toolbar">
+          <button class="reference-button" id="tuneReferenceButton" type="button"
+            aria-expanded="false" aria-controls="tuneReferenceEditor">La4 · 440 Hz</button>
+
+          <label class="notation-control" title="Cambiar entre sostenidos y bemoles">
+            <span>♯</span>
+            <input class="notation-switch" id="tuneNotationSwitch" type="checkbox"
+              aria-label="Mostrar notas con bemoles en Afinar" />
+            <span class="notation-track" aria-hidden="true"></span>
+            <span>♭</span>
+          </label>
+        </div>
+
+        <div class="reference-editor" id="tuneReferenceEditor">
+          <div class="reference-editor-header">
+            <span class="reference-editor-title">Referencia de La4</span>
+            <span class="reference-unit">Rango ±50 Hz</span>
+          </div>
+
+          <div class="reference-number-row">
+            <button class="reference-step" type="button" data-reference-step="-1"
+              aria-label="Disminuir un hercio">−</button>
+            <div class="reference-number-wrap">
+              <input class="reference-number" type="number" min="390" max="490"
+                step="1" value="440" inputmode="numeric" aria-label="Referencia de La4 en hercios" />
+              <span class="reference-unit">Hz</span>
+            </div>
+            <button class="reference-step" type="button" data-reference-step="1"
+              aria-label="Aumentar un hercio">+</button>
+          </div>
+
+          <input class="reference-range" type="range" min="390" max="490"
+            step="1" value="440" aria-label="Referencia de La4" />
+
+          <div class="reference-scale"><span>390</span><span>440</span><span>490 Hz</span></div>
+
+          <div class="reference-presets">
+            <button class="reference-preset" type="button" data-reference-value="432">432 Hz</button>
+            <button class="reference-preset active" type="button" data-reference-value="440">440 Hz</button>
+            <button class="reference-preset" type="button" data-reference-value="442">442 Hz</button>
+          </div>
+
+          <div class="reference-help">La referencia se aplica a Detectar y Afinar.</div>
+        </div>
+
+        <div class="note-line tuner-note-line">
+          <span class="note tuner-note" id="tuneNote">—</span>
+          <span class="octave" id="tuneOctave"></span>
+        </div>
+
+        <div class="frequency" id="tuneFrequency">Esperando micrófono</div>
+
+        <div class="gauge" aria-label="Medidor de afinación">
+          <svg viewBox="0 0 320 178" role="img">
+            <path d="M 35 155 A 125 125 0 0 1 70.7 66.7"
+              fill="none" stroke="#ff7474" stroke-width="18" stroke-linecap="butt"/>
+            <path d="M 70.7 66.7 A 125 125 0 0 1 116.1 37.0"
+              fill="none" stroke="#f0c96a" stroke-width="18" stroke-linecap="butt"/>
+            <path d="M 116.1 37.0 A 125 125 0 0 1 203.9 37.0"
+              fill="none" stroke="#72e2b7" stroke-width="18" stroke-linecap="butt"/>
+            <path d="M 203.9 37.0 A 125 125 0 0 1 249.3 66.7"
+              fill="none" stroke="#f0c96a" stroke-width="18" stroke-linecap="butt"/>
+            <path d="M 249.3 66.7 A 125 125 0 0 1 285 155"
+              fill="none" stroke="#ff7474" stroke-width="18" stroke-linecap="butt"/>
+
+            <g opacity="0.2">
+              <line x1="160" y1="24" x2="160" y2="41" stroke="#f4f7fa" stroke-width="2"/>
+            </g>
+
+            <g class="needle" id="needle">
+              <line class="needle-line" x1="160" y1="156" x2="160" y2="57"/>
+              <circle class="needle-center" cx="160" cy="156" r="7"/>
+            </g>
+          </svg>
+
+          <div class="gauge-labels">
+            <span>−50</span>
+            <span>0 cents</span>
+            <span>+50</span>
+          </div>
+        </div>
+
+        <div class="gauge-status" id="gaugeStatus">Esperando señal</div>
+        <div class="message" id="tuneMessage">
+          La aguja se centrará cuando la nota esté afinada.
+        </div>
+      </div>
+
+      <div class="panel" id="panel-bpm">
+        <div class="tap-wrap">
+          <div>
+            <div class="eyebrow">Tempo detectado</div>
+            <div class="bpm-value" id="bpmValue">—</div>
+            <div class="bpm-label">BPM</div>
+          </div>
+
+          <button class="tap-button" id="tapButton" type="button">
+            TAP
+          </button>
+
+          <div class="tap-count" id="tapCount">
+            Pulsa al ritmo de la música
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="controls" id="audioControls">
+      <button class="primary" id="toggleButton" type="button">Iniciar micrófono</button>
+      <button class="secondary" id="settingsButton" type="button"
+        aria-label="Abrir ajustes" aria-expanded="false">⚙</button>
+    </div>
+
+    <div class="controls hidden" id="bpmControls">
+      <button class="primary" id="resetBpmButton" type="button">Reiniciar BPM</button>
+      <button class="secondary" id="keyboardHintButton" type="button"
+        aria-label="También puedes usar la barra espaciadora">⌨</button>
+    </div>
+
+    <section class="settings" id="settings">
+      <div class="setting-row">
+        <div>
+          <label for="sensitivity">Sensibilidad</label>
+          <small>Sube el valor si detecta ruido ambiental como notas.</small>
+        </div>
+        <input id="sensitivity" type="range" min="2" max="40" value="10" />
+      </div>
+
+    </section>
+
+    <div class="footer">
+      El audio se procesa en el dispositivo. No se graba ni se envía.
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const NOTE_NAMES_SHARP = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+      const NOTE_NAMES_FLAT  = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"];
+
+      const tabs = [...document.querySelectorAll(".tab")];
+      const panels = {
+        detect: document.getElementById("panel-detect"),
+        tune: document.getElementById("panel-tune"),
+        bpm: document.getElementById("panel-bpm")
+      };
+
+      const status = document.getElementById("status");
+      const statusText = document.getElementById("statusText");
+
+      const detectEyebrow = document.getElementById("detectEyebrow");
+      const detectNote = document.getElementById("detectNote");
+      const detectOctave = document.getElementById("detectOctave");
+      const detectAlternate = document.getElementById("detectAlternate");
+      const detectFrequency = document.getElementById("detectFrequency");
+      const detectMessage = document.getElementById("detectMessage");
+      const detectMeterFill = document.getElementById("detectMeterFill");
+
+      const tuneEyebrow = document.getElementById("tuneEyebrow");
+      const tuneNote = document.getElementById("tuneNote");
+      const tuneOctave = document.getElementById("tuneOctave");
+      const tuneFrequency = document.getElementById("tuneFrequency");
+      const tuneMessage = document.getElementById("tuneMessage");
+      const gaugeStatus = document.getElementById("gaugeStatus");
+      const needle = document.getElementById("needle");
+
+      const bpmValue = document.getElementById("bpmValue");
+      const tapButton = document.getElementById("tapButton");
+      const tapCount = document.getElementById("tapCount");
+      const resetBpmButton = document.getElementById("resetBpmButton");
+      const keyboardHintButton = document.getElementById("keyboardHintButton");
+
+      const audioControls = document.getElementById("audioControls");
+      const bpmControls = document.getElementById("bpmControls");
+      const toggleButton = document.getElementById("toggleButton");
+      const settingsButton = document.getElementById("settingsButton");
+      const settings = document.getElementById("settings");
+      const sensitivity = document.getElementById("sensitivity");
+
+      const referenceButtons = [...document.querySelectorAll(".reference-button")];
+      const referenceEditors = [...document.querySelectorAll(".reference-editor")];
+      const referenceNumbers = [...document.querySelectorAll(".reference-number")];
+      const referenceRanges = [...document.querySelectorAll(".reference-range")];
+      const referenceStepButtons = [...document.querySelectorAll("[data-reference-step]")];
+      const referencePresetButtons = [...document.querySelectorAll("[data-reference-value]")];
+      const notationSwitches = [...document.querySelectorAll(".notation-switch")];
+
+      let currentTab = "detect";
+      let audioContext = null;
+      let analyser = null;
+      let microphone = null;
+      let mediaStream = null;
+      let sampleBuffer = null;
+      let animationFrame = null;
+      let running = false;
+      let frequencyHistory = [];
+      let lastDetectedAt = 0;
+      let lastStableFrequency = null;
+      let lastPitchProbability = 0;
+
+      const storedReference = Number(localStorage.getItem("audioToolsReferenceA"));
+      let referenceA = Number.isFinite(storedReference)
+        ? Math.max(390, Math.min(490, Math.round(storedReference)))
+        : 440;
+      let useFlats = localStorage.getItem("audioToolsNotation") === "flats";
+
+      let tapTimes = [];
+      let tapResetTimer = null;
+
+      function clampReference(value) {
+        const numeric = Math.round(Number(value));
+        if (!Number.isFinite(numeric)) return referenceA;
+        return Math.max(390, Math.min(490, numeric));
+      }
+
+      function syncPitchControls() {
+        referenceButtons.forEach(button => {
+          button.textContent = `La4 · ${referenceA} Hz`;
+        });
+
+        referenceNumbers.forEach(input => {
+          input.value = String(referenceA);
+        });
+
+        referenceRanges.forEach(input => {
+          input.value = String(referenceA);
+        });
+
+        notationSwitches.forEach(input => {
+          input.checked = useFlats;
+        });
+
+        referencePresetButtons.forEach(button => {
+          button.classList.toggle(
+            "active",
+            Number(button.dataset.referenceValue) === referenceA
+          );
+        });
+      }
+
+      function refreshPitchDisplay() {
+        if (lastStableFrequency !== null) {
+          showPitch(lastStableFrequency, lastPitchProbability);
+        }
+      }
+
+      function setReference(value) {
+        referenceA = clampReference(value);
+        localStorage.setItem("audioToolsReferenceA", String(referenceA));
+        syncPitchControls();
+        refreshPitchDisplay();
+      }
+
+      function setNotation(flats) {
+        useFlats = Boolean(flats);
+        localStorage.setItem("audioToolsNotation", useFlats ? "flats" : "sharps");
+        syncPitchControls();
+        refreshPitchDisplay();
+      }
+
+      function closeReferenceEditors(exceptId = "") {
+        referenceEditors.forEach(editor => {
+          if (editor.id !== exceptId) editor.classList.remove("open");
+        });
+
+        referenceButtons.forEach(button => {
+          const controlledId = button.getAttribute("aria-controls");
+          const open = controlledId === exceptId &&
+            document.getElementById(controlledId)?.classList.contains("open");
+          button.setAttribute("aria-expanded", String(open));
+        });
+      }
+
+      referenceButtons.forEach(button => {
+        button.addEventListener("click", () => {
+          const editorId = button.getAttribute("aria-controls");
+          const editor = document.getElementById(editorId);
+          const willOpen = !editor.classList.contains("open");
+
+          closeReferenceEditors();
+          editor.classList.toggle("open", willOpen);
+          button.setAttribute("aria-expanded", String(willOpen));
+        });
+      });
+
+      referenceNumbers.forEach(input => {
+        input.addEventListener("change", () => setReference(input.value));
+        input.addEventListener("blur", () => setReference(input.value));
+        input.addEventListener("keydown", event => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            setReference(input.value);
+            input.blur();
+          }
+        });
+      });
+
+      referenceRanges.forEach(input => {
+        input.addEventListener("input", () => setReference(input.value));
+      });
+
+      referenceStepButtons.forEach(button => {
+        button.addEventListener("click", () => {
+          setReference(referenceA + Number(button.dataset.referenceStep));
+        });
+      });
+
+      referencePresetButtons.forEach(button => {
+        button.addEventListener("click", () => {
+          setReference(button.dataset.referenceValue);
+        });
+      });
+
+      notationSwitches.forEach(input => {
+        input.addEventListener("change", () => setNotation(input.checked));
+      });
+
+      syncPitchControls();
+
+      tabs.forEach(tab => {
+        tab.addEventListener("click", () => switchTab(tab.dataset.tab));
+      });
+
+      function switchTab(tabName) {
+        currentTab = tabName;
+
+        tabs.forEach(tab => {
+          tab.classList.toggle("active", tab.dataset.tab === tabName);
+        });
+
+        Object.entries(panels).forEach(([name, panel]) => {
+          panel.classList.toggle("active", name === tabName);
+        });
+
+        const bpmMode = tabName === "bpm";
+        audioControls.classList.toggle("hidden", bpmMode);
+        bpmControls.classList.toggle("hidden", !bpmMode);
+        settings.classList.remove("open");
+        settingsButton.setAttribute("aria-expanded", "false");
+        closeReferenceEditors();
+
+        if (bpmMode) {
+          if (running) stopListening();
+          status.classList.remove("active");
+          statusText.textContent = "Tap manual";
+        } else {
+          status.classList.toggle("active", running);
+          statusText.textContent = running ? "Escuchando" : "Micrófono apagado";
+        }
+      }
+
+      settingsButton.addEventListener("click", () => {
+        const open = settings.classList.toggle("open");
+        settingsButton.setAttribute("aria-expanded", String(open));
+      });
+
+      toggleButton.addEventListener("click", () => {
+        running ? stopListening() : startListening();
+      });
+
+      async function startListening() {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          showAudioError("Este navegador no permite usar el micrófono.");
+          return;
+        }
+
+        try {
+          toggleButton.disabled = true;
+          toggleButton.textContent = "Solicitando permiso…";
+          detectMessage.classList.remove("error");
+          tuneMessage.classList.remove("error");
+
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false,
+              channelCount: 1
+            },
+            video: false
+          });
+
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioContext = new AudioContextClass();
+
+          if (audioContext.state === "suspended") {
+            await audioContext.resume();
+          }
+
+          analyser = audioContext.createAnalyser();
+          analyser.fftSize = 8192;
+          analyser.smoothingTimeConstant = 0;
+
+          microphone = audioContext.createMediaStreamSource(mediaStream);
+          microphone.connect(analyser);
+
+          sampleBuffer = new Float32Array(analyser.fftSize);
+          frequencyHistory = [];
+          running = true;
+
+          if (currentTab !== "bpm") {
+            status.classList.add("active");
+            statusText.textContent = "Escuchando";
+          }
+
+          toggleButton.disabled = false;
+          toggleButton.textContent = "Detener";
+
+          detectEyebrow.textContent = "Nota detectada";
+          detectFrequency.textContent = "Escuchando…";
+          detectMessage.textContent = "Mantén la fuente de sonido cerca del teléfono.";
+
+          tuneEyebrow.textContent = "Afinación";
+          tuneFrequency.textContent = "Escuchando…";
+          tuneMessage.textContent = "La aguja se centrará cuando la nota esté afinada.";
+
+          detectLoop();
+        } catch (error) {
+          console.error(error);
+          toggleButton.disabled = false;
+          toggleButton.textContent = "Iniciar micrófono";
+
+          if (error?.name === "NotAllowedError") {
+            showAudioError("Permiso de micrófono denegado. Actívalo en los ajustes del navegador.");
+          } else if (error?.name === "NotFoundError") {
+            showAudioError("No se encontró un micrófono disponible.");
+          } else {
+            showAudioError("No fue posible iniciar el micrófono.");
+          }
+
+          cleanupAudio();
+        }
+      }
+
+      function stopListening() {
+        running = false;
+
+        if (animationFrame) {
+          cancelAnimationFrame(animationFrame);
+          animationFrame = null;
+        }
+
+        cleanupAudio();
+
+        if (currentTab !== "bpm") {
+          status.classList.remove("active");
+          statusText.textContent = "Micrófono apagado";
+        }
+
+        toggleButton.textContent = "Iniciar micrófono";
+        lastStableFrequency = null;
+        lastPitchProbability = 0;
+        resetDetectionViews();
+      }
+
+      function cleanupAudio() {
+        if (microphone) {
+          try { microphone.disconnect(); } catch (_) {}
+          microphone = null;
+        }
+
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(track => track.stop());
+          mediaStream = null;
+        }
+
+        if (audioContext) {
+          audioContext.close().catch(() => {});
+          audioContext = null;
+        }
+
+        analyser = null;
+        sampleBuffer = null;
+      }
+
+      function resetDetectionViews() {
+        detectNote.textContent = "—";
+        detectOctave.textContent = "";
+        detectAlternate.textContent = "";
+        detectEyebrow.textContent = "Pulsa iniciar";
+        detectFrequency.textContent = "Esperando micrófono";
+        detectMeterFill.style.width = "0%";
+        detectMessage.textContent = "Reproduce una nota cerca del teléfono.";
+
+        tuneNote.textContent = "—";
+        tuneOctave.textContent = "";
+        tuneEyebrow.textContent = "Pulsa iniciar";
+        tuneFrequency.textContent = "Esperando micrófono";
+        tuneMessage.textContent = "La aguja se centrará cuando la nota esté afinada.";
+        gaugeStatus.textContent = "Esperando señal";
+        gaugeStatus.style.color = "";
+        setNeedle(0);
+      }
+
+      function detectLoop(timestamp = performance.now()) {
+        if (!running || !analyser || !sampleBuffer || !audioContext) return;
+
+        analyser.getFloatTimeDomainData(sampleBuffer);
+
+        const rms = calculateRms(sampleBuffer);
+        const threshold = Number(sensitivity.value) / 1000;
+        const level = Math.min(100, Math.max(0, (rms / 0.18) * 100));
+        detectMeterFill.style.width = `${level}%`;
+
+        if (rms >= threshold) {
+          const detected = yinPitch(sampleBuffer, audioContext.sampleRate, 38, 1800);
+
+          if (detected && detected.probability >= 0.72) {
+            frequencyHistory.push(detected.frequency);
+
+            if (frequencyHistory.length > 7) {
+              frequencyHistory.shift();
+            }
+
+            const stableFrequency = median(frequencyHistory);
+            lastStableFrequency = stableFrequency;
+            lastPitchProbability = detected.probability;
+            showPitch(stableFrequency, detected.probability);
+            lastDetectedAt = timestamp;
+          } else if (timestamp - lastDetectedAt > 450) {
+            showNoStablePitch("Sonido sin una altura estable");
+          }
+        } else if (timestamp - lastDetectedAt > 350) {
+          frequencyHistory = [];
+          showNoStablePitch("Esperando una nota clara");
+        }
+
+        animationFrame = requestAnimationFrame(detectLoop);
+      }
+
+      function getPitchData(frequency) {
+        const midi = 69 + 12 * Math.log2(frequency / referenceA);
+        const roundedMidi = Math.round(midi);
+        const noteIndex = ((roundedMidi % 12) + 12) % 12;
+        const octave = Math.floor(roundedMidi / 12) - 1;
+        const cents = Math.round((midi - roundedMidi) * 100);
+
+        return {
+          sharpName: NOTE_NAMES_SHARP[noteIndex],
+          flatName: NOTE_NAMES_FLAT[noteIndex],
+          octave,
+          cents
+        };
+      }
+
+      function showPitch(frequency, probability) {
+        const pitch = getPitchData(frequency);
+        const confidence = Math.round(probability * 100);
+
+        const selectedName = useFlats ? pitch.flatName : pitch.sharpName;
+        const alternateName = useFlats ? pitch.sharpName : pitch.flatName;
+
+        detectNote.textContent = selectedName;
+        detectOctave.textContent = String(pitch.octave);
+        detectAlternate.textContent = pitch.sharpName !== pitch.flatName
+          ? `Equivalente: ${alternateName}${pitch.octave}`
+          : "";
+        detectFrequency.textContent = `${frequency.toFixed(1)} Hz · La4 ${referenceA} Hz`;
+        detectEyebrow.textContent = "Nota detectada";
+
+        const centsText = pitch.cents === 0
+          ? "Nota centrada"
+          : `${Math.abs(pitch.cents)} cent ${pitch.cents > 0 ? "sobre" : "bajo"} la nota`;
+
+        detectMessage.textContent = `${centsText} · señal ${confidence}%`;
+        detectMessage.classList.remove("error");
+
+        tuneNote.textContent = selectedName;
+        tuneOctave.textContent = String(pitch.octave);
+        tuneFrequency.textContent = `${frequency.toFixed(1)} Hz · ${formatCents(pitch.cents)} · La4 ${referenceA}`;
+        tuneEyebrow.textContent = "Afinación";
+        tuneMessage.textContent = pitch.cents === 0
+          ? "La frecuencia coincide con la nota objetivo."
+          : pitch.cents < 0
+            ? "La nota está baja. Sube ligeramente la afinación."
+            : "La nota está alta. Baja ligeramente la afinación.";
+
+        setNeedle(pitch.cents);
+        updateGaugeStatus(pitch.cents);
+      }
+
+      function formatCents(cents) {
+        if (cents === 0) return "0 cents";
+        return `${cents > 0 ? "+" : "−"}${Math.abs(cents)} cents`;
+      }
+
+      function setNeedle(cents) {
+        const clamped = Math.max(-50, Math.min(50, cents));
+        const degrees = (clamped / 50) * 90;
+        needle.style.transform = `rotate(${degrees}deg)`;
+      }
+
+      function updateGaugeStatus(cents) {
+        const absolute = Math.abs(cents);
+
+        if (absolute <= 5) {
+          gaugeStatus.textContent = "Afinado";
+          gaugeStatus.style.color = "var(--success)";
+        } else if (absolute <= 18) {
+          gaugeStatus.textContent = cents < 0 ? "Ligeramente bajo" : "Ligeramente alto";
+          gaugeStatus.style.color = "var(--warning)";
+        } else {
+          gaugeStatus.textContent = cents < 0 ? "Muy bajo" : "Muy alto";
+          gaugeStatus.style.color = "var(--danger)";
+        }
+      }
+
+      function showNoStablePitch(text) {
+        lastStableFrequency = null;
+        lastPitchProbability = 0;
+        detectNote.textContent = "—";
+        detectOctave.textContent = "";
+        detectAlternate.textContent = "";
+        detectEyebrow.textContent = "Escuchando";
+        detectFrequency.textContent = text;
+        detectMessage.textContent = "Acerca el sonido y evita ruido de fondo.";
+
+        tuneNote.textContent = "—";
+        tuneOctave.textContent = "";
+        tuneEyebrow.textContent = "Escuchando";
+        tuneFrequency.textContent = text;
+        tuneMessage.textContent = "Mantén una nota estable para medir su afinación.";
+        gaugeStatus.textContent = "Esperando señal";
+        gaugeStatus.style.color = "";
+        setNeedle(0);
+      }
+
+      function showAudioError(text) {
+        if (currentTab !== "bpm") {
+          status.classList.remove("active");
+          statusText.textContent = "Sin acceso";
+        }
+
+        detectEyebrow.textContent = "Error";
+        detectNote.textContent = "!";
+        detectOctave.textContent = "";
+        detectAlternate.textContent = "";
+        detectFrequency.textContent = "Micrófono no disponible";
+        detectMessage.textContent = text;
+        detectMessage.classList.add("error");
+
+        tuneEyebrow.textContent = "Error";
+        tuneNote.textContent = "!";
+        tuneOctave.textContent = "";
+        tuneFrequency.textContent = "Micrófono no disponible";
+        tuneMessage.textContent = text;
+        tuneMessage.classList.add("error");
+        gaugeStatus.textContent = "Sin señal";
+        gaugeStatus.style.color = "var(--danger)";
+      }
+
+      function registerTap() {
+        const now = performance.now();
+
+        tapButton.classList.add("pressed");
+        setTimeout(() => tapButton.classList.remove("pressed"), 80);
+
+        if (tapTimes.length && now - tapTimes[tapTimes.length - 1] > 2500) {
+          tapTimes = [];
+        }
+
+        tapTimes.push(now);
+
+        if (tapTimes.length > 9) {
+          tapTimes.shift();
+        }
+
+        if (tapTimes.length < 2) {
+          bpmValue.textContent = "—";
+          tapCount.textContent = "Pulsa nuevamente";
+        } else {
+          const intervals = [];
+
+          for (let i = 1; i < tapTimes.length; i++) {
+            intervals.push(tapTimes[i] - tapTimes[i - 1]);
+          }
+
+          const filtered = removeIntervalOutliers(intervals);
+          const averageInterval = filtered.reduce((sum, value) => sum + value, 0) / filtered.length;
+          const bpm = Math.round(60000 / averageInterval);
+
+          bpmValue.textContent = String(Math.max(1, Math.min(999, bpm)));
+          tapCount.textContent = `${tapTimes.length} pulsaciones registradas`;
+        }
+
+        clearTimeout(tapResetTimer);
+        tapResetTimer = setTimeout(() => {
+          tapCount.textContent = "Pausa detectada · comienza de nuevo";
+          tapTimes = [];
+        }, 3000);
+      }
+
+      function removeIntervalOutliers(intervals) {
+        if (intervals.length < 4) return intervals;
+
+        const center = median(intervals);
+        const tolerance = center * 0.35;
+        const filtered = intervals.filter(value => Math.abs(value - center) <= tolerance);
+
+        return filtered.length >= 2 ? filtered : intervals;
+      }
+
+      function resetBpm() {
+        tapTimes = [];
+        clearTimeout(tapResetTimer);
+        bpmValue.textContent = "—";
+        tapCount.textContent = "Pulsa al ritmo de la música";
+      }
+
+      tapButton.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        registerTap();
+      });
+
+      resetBpmButton.addEventListener("click", resetBpm);
+
+      keyboardHintButton.addEventListener("click", () => {
+        tapCount.textContent = "También puedes pulsar la barra espaciadora";
+      });
+
+      document.addEventListener("keydown", event => {
+        if (
+          currentTab === "bpm" &&
+          (event.code === "Space" || event.code === "Enter") &&
+          !event.repeat
+        ) {
+          event.preventDefault();
+          registerTap();
+        }
+      });
+
+      function calculateRms(buffer) {
+        let sum = 0;
+        for (let i = 0; i < buffer.length; i++) {
+          sum += buffer[i] * buffer[i];
+        }
+        return Math.sqrt(sum / buffer.length);
+      }
+
+      function median(values) {
+        const sorted = [...values].sort((a, b) => a - b);
+        const middle = Math.floor(sorted.length / 2);
+
+        return sorted.length % 2
+          ? sorted[middle]
+          : (sorted[middle - 1] + sorted[middle]) / 2;
+      }
+
+      function yinPitch(buffer, sampleRate, minFrequency, maxFrequency) {
+        const maxTau = Math.min(
+          Math.floor(sampleRate / minFrequency),
+          Math.floor(buffer.length / 2)
+        );
+        const minTau = Math.max(2, Math.floor(sampleRate / maxFrequency));
+        const yinBuffer = new Float32Array(maxTau + 1);
+
+        for (let tau = 1; tau <= maxTau; tau++) {
+          let difference = 0;
+          const limit = buffer.length - tau;
+
+          for (let i = 0; i < limit; i++) {
+            const delta = buffer[i] - buffer[i + tau];
+            difference += delta * delta;
+          }
+
+          yinBuffer[tau] = difference;
+        }
+
+        yinBuffer[0] = 1;
+        let runningSum = 0;
+
+        for (let tau = 1; tau <= maxTau; tau++) {
+          runningSum += yinBuffer[tau];
+          yinBuffer[tau] = runningSum === 0
+            ? 1
+            : (yinBuffer[tau] * tau) / runningSum;
+        }
+
+        const yinThreshold = 0.14;
+        let tauEstimate = -1;
+
+        for (let tau = minTau; tau <= maxTau; tau++) {
+          if (yinBuffer[tau] < yinThreshold) {
+            while (
+              tau + 1 <= maxTau &&
+              yinBuffer[tau + 1] < yinBuffer[tau]
+            ) {
+              tau++;
+            }
+            tauEstimate = tau;
+            break;
+          }
+        }
+
+        if (tauEstimate === -1) {
+          let bestTau = minTau;
+
+          for (let tau = minTau + 1; tau <= maxTau; tau++) {
+            if (yinBuffer[tau] < yinBuffer[bestTau]) {
+              bestTau = tau;
+            }
+          }
+
+          if (yinBuffer[bestTau] > 0.35) {
+            return null;
+          }
+
+          tauEstimate = bestTau;
+        }
+
+        const betterTau = parabolicInterpolation(yinBuffer, tauEstimate);
+        const frequency = sampleRate / betterTau;
+        const probability = Math.max(0, Math.min(1, 1 - yinBuffer[tauEstimate]));
+
+        if (
+          !Number.isFinite(frequency) ||
+          frequency < minFrequency ||
+          frequency > maxFrequency
+        ) {
+          return null;
+        }
+
+        return { frequency, probability };
+      }
+
+      function parabolicInterpolation(array, index) {
+        const left = index > 0 ? array[index - 1] : array[index];
+        const center = array[index];
+        const right = index + 1 < array.length ? array[index + 1] : array[index];
+        const denominator = left - 2 * center + right;
+
+        if (Math.abs(denominator) < 1e-12) {
+          return index;
+        }
+
+        return index + 0.5 * (left - right) / denominator;
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && running && audioContext?.state === "running") {
+          audioContext.suspend().catch(() => {});
+        } else if (!document.hidden && running && audioContext?.state === "suspended") {
+          audioContext.resume().catch(() => {});
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
